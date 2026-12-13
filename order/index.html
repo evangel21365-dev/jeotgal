@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="manifest" href="../manifest.json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상옥교회 젓갈 주문</title>
+<meta name="claude:search" content="교회 건축 기금 마련 젓갈 판매의 온라인 주문 페이지. 손님이 품목과 수량을 고르고, 받는 방법과 연락처를 적고, 금액을 확인한 뒤 계좌로 송금하는 다섯 단계 주문서. 남색과 금색의 단정한 모바일 화면.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#17365d;--navy2:#0f2744;--gold:#c9a24a;--red:#b8282e;--bg:#faf6ee;--card:#fff;--ink:#1d2433;--mute:#5d6676;--line:#e6dfd0;--ok:#1f7a4d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit}
+header{background:var(--navy);color:#fff;padding:18px 18px 22px}
+header .in,main,footer .in{max-width:560px;margin:0 auto}
+header small{color:var(--gold);font-weight:700;letter-spacing:.02em}
+header h1{margin:2px 0 0;font-size:clamp(24px,6vw,32px);line-height:1.15;font-weight:900}
+.steps{display:flex;gap:6px;margin-top:16px}
+.steps i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.steps i.on{background:var(--gold)}
+.stepname{margin-top:8px;font-size:15px;color:#d9e2ef}
+main{padding:18px 16px 140px}
+h2{font-size:23px;margin:4px 0 6px;line-height:1.25}
+p.lead{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.hero{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.hero .jar{background:linear-gradient(160deg,#f3ead6,#e8dcc0);display:grid;place-items:center;padding:26px 0}
+.hero .txt{padding:18px}
+.hero .txt b{color:var(--navy)}
+ul.how{padding:0;margin:14px 0 0;list-style:none;counter-reset:s}
+ul.how li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+ul.how li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.prod{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.prod:last-child{border-bottom:0}
+.prod .nm{flex:1}
+.prod .nm b{font-size:18px}
+.prod .nm>span{display:block;color:var(--mute);font-size:14px}
+.prod .pr{color:var(--red);font-weight:700}
+.qty{display:flex;align-items:center;gap:4px;flex:none}
+.qty button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:22px;color:var(--navy);cursor:pointer}
+.qty button:disabled{opacity:.35}
+.qty output{width:30px;text-align:center;font-weight:700;font-size:19px}
+.prod.sold{opacity:.5}
+.new{font-style:normal;color:var(--red);font-weight:900;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.group{font-weight:900;color:var(--navy);margin:6px 0 0;font-size:15px}
+label.f{display:block;font-weight:700;margin:14px 0 6px}
+label.f:first-child{margin-top:0}
+input[type=text],input[type=tel],textarea{width:100%;font-size:17px;padding:13px 14px;border:1px solid #cfc6b3;border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid rgba(201,162,74,.6);outline-offset:1px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice button{padding:16px 10px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer;text-align:center;color:var(--ink)}
+.choice button b{display:block;font-size:18px}
+.choice button span{font-size:14px;color:var(--mute)}
+.choice button.on{border-color:var(--navy);background:#eef3fa}
+.hint{font-size:14px;color:var(--mute);margin-top:6px}
+.err{color:var(--red);font-weight:700;margin-top:10px;min-height:1em}
+table.sum{width:100%;border-collapse:collapse}
+table.sum td{padding:9px 0;border-bottom:1px solid var(--line)}
+table.sum td:last-child{text-align:right;white-space:nowrap}
+table.sum tr.tot td{border-bottom:0;font-weight:900;font-size:21px;color:var(--navy);padding-top:14px}
+.agree{display:flex;gap:10px;align-items:flex-start;margin-top:4px;cursor:pointer}
+.agree input{width:24px;height:24px;flex:none;margin-top:2px}
+details{font-size:14px;color:var(--mute);margin-top:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(250,246,238,.96);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bar .total{flex:1;font-size:14px;color:var(--mute)}
+.bar .total b{display:block;font-size:20px;color:var(--ink)}
+.btn{min-height:52px;padding:0 22px;border-radius:14px;border:0;background:var(--navy);color:#fff;font-weight:700;font-size:18px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.wide{width:100%}
+.done{text-align:center}
+.done .check{width:64px;height:64px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:6px auto 8px}
+.amount{font-size:36px;font-weight:900;color:var(--red);line-height:1.1}
+.acct{background:#fffaf0;border:2px solid var(--gold);border-radius:14px;padding:16px;text-align:center}
+.acct .no{font-size:24px;font-weight:900;color:var(--navy);letter-spacing:.01em;word-break:keep-all}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.row2 .btn{padding:0 8px;font-size:17px;word-break:keep-all}
+.qr{display:grid;place-items:center;margin-top:12px}
+.qr canvas,.qr img{width:170px!important;height:170px!important}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.closed{text-align:center;padding:40px 10px}
+footer{color:var(--mute);font-size:14px;padding:0 16px 120px}
+footer .in{border-top:1px solid var(--line);padding-top:14px}
+.load{padding:60px 0;text-align:center;color:var(--mute)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <small id="hChurch">기독교대한감리회 상옥교회</small>
+  <h1 id="hTitle">상옥교회 건축을 위한 젓갈사업</h1>
+  <div class="steps" id="steps"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="stepname" id="stepName">불러오는 중…</div>
+</div></header>
+
+<main id="app"><div class="load">주문서를 불러오고 있습니다…</div></main>
+
+<footer><div class="in" id="foot"></div></footer>
+
+<div class="bar" id="bar" hidden><div class="in">
+  <button class="btn ghost" id="back" type="button">이전</button>
+  <div class="total" id="barTotal"></div>
+  <button class="btn" id="next" type="button">다음</button>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>window.EXEC_URL="https://script.google.com/macros/s/AKfycbzX_TAj5tiut4MoI8MBye8W96KMtnbic73Trm4J577r0mmxn_dLwpxOT9XKUAoZLnxmnA/exec";</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const STEP_NAMES=['1. 안내','2. 품목 고르기','3. 받는 분 정보','4. 주문 확인','5. 송금 안내'];
+const S={cfg:null,step:0,qty:{},method:'방문수령',name:'',phone:'',address:'',memo:'',payer:'',agree:false,result:null,busy:false};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
+
+function api(fn,...a){
+  if(window.MOCK) return Promise.resolve().then(()=>window.MOCK[fn](...a));
+  if(window.EXEC_URL) return fetch(window.EXEC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})})
+    .then(r=>{if(!r.ok)throw new Error('서버 연결 오류 ('+r.status+')');return r.json()})
+    .then(j=>{if(!j.ok)throw new Error(j.error||'오류가 났습니다.');return j.data});
+  return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e instanceof Error?e:new Error(String(e&&e.message||e))))[fn](...a));
+}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+
+function lines(){return S.cfg.products.filter(p=>S.qty[p.code]>0).map(p=>({...p,qty:S.qty[p.code]}))}
+function calc(){
+  const ls=lines();let goods=0,kg=0;ls.forEach(l=>{goods+=l.price*l.qty;kg+=l.kg*l.qty});
+  let ship=0,note='';
+  if(S.method==='택배'){if(kg<=10)ship=S.cfg.ship10;else if(kg<=20)ship=S.cfg.ship20;else note=S.cfg.shipOver||'택배비 별도 문의'}
+  return {ls,goods,kg,ship,note,total:goods+ship};
+}
+
+const jar='<svg width="120" height="110" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="100" rx="46" ry="6" fill="#17365d" opacity=".12"/><path d="M30 34c-14 12-16 44 0 58 16 12 44 12 60 0 16-14 14-46 0-58z" fill="#fff" stroke="#9b2c2c" stroke-width="5"/><rect x="38" y="20" width="44" height="14" rx="5" fill="#9b2c2c"/><rect x="48" y="10" width="24" height="10" rx="4" fill="#9b2c2c"/><path d="M32 56q28 8 56 0M30 70q30 8 60 0" stroke="#c9a24a" stroke-width="4" fill="none"/></svg>';
+
+function render(){
+  const c=S.cfg,app=$('app');
+  document.querySelectorAll('#steps i').forEach((el,i)=>el.classList.toggle('on',i<=S.step));
+  $('stepName').textContent=STEP_NAMES[S.step];
+  const k=calc();
+  $('bar').hidden=S.step===4;
+  $('back').hidden=S.step===0;
+  $('barTotal').innerHTML=S.step===0?'':(k.ls.length?'<span>합계</span><b>'+won(k.total)+(k.note?' +택배비':'')+'</b>':'<span>품목을 골라 주세요</span>');
+  $('next').textContent=S.step===0?'주문 시작하기':S.step===3?(S.busy?'접수 중…':'주문 접수하기'):'다음';
+  $('next').disabled=S.busy;
+
+  if(S.step===0){
+    app.innerHTML='<div class="hero"><div class="jar">'+jar+'</div><div class="txt"><h2>정성 담은 젓갈로<br>교회 건축에 함께해 주세요</h2>'+
+      '<p class="lead" style="margin:0">주문은 다섯 단계면 끝납니다.</p><ul class="how"><li><span>품목과 수량을 고릅니다</span></li><li><span>이름·연락처와 받는 방법을 적습니다</span></li><li><span>금액을 확인하고 접수합니다</span></li><li><span>안내된 계좌로 송금하면 <b>입금 확인 후</b> 준비해 드립니다</span></li></ul></div></div>';
+  }
+  else if(S.step===1){
+    let html='<h2>무엇을 드릴까요?</h2><p class="lead">모든 품목 1kg 단위입니다. + 버튼을 누를 때마다 1kg씩 늘어납니다.</p><div class="card">';
+    let lastName='';
+    c.products.forEach(p=>{
+      const multi=c.products.filter(x=>x.name===p.name).length>1;
+      if(multi&&p.name!==lastName) html+='<div class="group">'+esc(p.name)+'</div>';
+      lastName=p.name;
+      const q=S.qty[p.code]||0;
+      html+='<div class="prod'+(p.soldOut?' sold':'')+'"><div class="nm"><b>'+esc(multi?p.option:p.name)+'</b>'+
+        (/신규/.test(p.desc)?' <em class="new">(NEW)</em>':'')+(p.soldOut?' <em class="new" style="color:#666">(품절)</em>':'')+
+        '<span><span class="pr">'+won(p.price)+'</span> · '+esc(multi?p.desc:p.option)+'</span></div>'+
+        '<div class="qty"><button type="button" data-d="-1" data-c="'+esc(p.code)+'" aria-label="'+esc(p.name+' '+p.option)+' 빼기"'+(q?'':' disabled')+'>−</button>'+
+        '<output id="q_'+esc(p.code)+'">'+q+'</output>'+
+        '<button type="button" data-d="1" data-c="'+esc(p.code)+'" aria-label="'+esc(p.name+' '+p.option)+' 더하기"'+(p.soldOut?' disabled':'')+'>+</button></div></div>';
+    });
+    app.innerHTML=html+'</div><div class="err" id="err"></div>';
+  }
+  else if(S.step===2){
+    app.innerHTML='<h2>받는 분 정보</h2><p class="lead">입금 확인과 연락에만 사용합니다.</p><div class="card">'+
+      '<label class="f">받는 방법</label><div class="choice"><button type="button" data-m="방문수령" class="'+(S.method==='방문수령'?'on':'')+'"><b>교회에서 받기</b><span>택배비 없음</span></button>'+
+      '<button type="button" data-m="택배" class="'+(S.method==='택배'?'on':'')+'"><b>택배로 받기</b><span>10kg 이하 '+won(c.ship10)+'<br>20kg 이하 '+won(c.ship20)+'</span></button></div>'+
+      '<label class="f" for="fName">주문하시는 분</label><input type="text" id="fName" autocomplete="name" maxlength="30" value="'+esc(S.name)+'" placeholder="홍길동">'+
+      '<label class="f" for="fPhone">연락처</label><input type="tel" id="fPhone" inputmode="numeric" autocomplete="tel" maxlength="13" value="'+esc(S.phone)+'" placeholder="010-0000-0000">'+
+      '<div id="addrBox"'+(S.method==='택배'?'':' hidden')+'><label class="f" for="fAddr">택배 받을 주소</label><textarea id="fAddr" autocomplete="street-address" maxlength="200" placeholder="도로명 주소와 동·호수까지">'+esc(S.address)+'</textarea>'+
+      '<div class="hint">받는 분이 주문자와 다르면 요청사항에 이름·연락처를 적어 주세요.</div></div>'+
+      '<label class="f" for="fMemo">요청사항 (선택)</label><textarea id="fMemo" maxlength="300" placeholder="예: 토요일 오후에 찾으러 갈게요">'+esc(S.memo)+'</textarea>'+
+      '<input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">'+
+      '</div><div class="err" id="err"></div>';
+  }
+  else if(S.step===3){
+    let rows=k.ls.map(l=>'<tr><td>'+esc(l.name)+(l.option&&l.option!=='1kg'?' ('+esc(l.option)+')':'')+' × '+l.qty+'</td><td>'+won(l.price*l.qty)+'</td></tr>').join('');
+    if(S.method==='택배') rows+='<tr><td>택배비 (약 '+k.kg+'kg)</td><td>'+(k.note?'별도 문의':won(k.ship))+'</td></tr>';
+    app.innerHTML='<h2>이대로 접수할까요?</h2><p class="lead">내용을 확인하고 아래 버튼을 눌러 주세요.</p>'+
+      '<div class="card"><table class="sum">'+rows+'<tr class="tot"><td>입금하실 금액</td><td>'+won(k.total)+'</td></tr></table>'+'</div>'+
+      '<div class="card"><div><b>'+esc(S.name)+'</b> · '+esc(S.phone)+'</div><div class="hint">'+(S.method==='택배'?'택배: '+esc(S.address):'교회에서 받기 · '+esc(c.address))+'</div>'+(S.memo?'<div class="hint">요청: '+esc(S.memo)+'</div>':'')+'</div>'+
+      '<div class="card"><label class="f" for="fPayer">입금자 이름</label><input type="text" id="fPayer" maxlength="30" value="'+esc(S.payer||S.name)+'">'+
+      '<div class="hint">통장에 찍힐 이름이 주문자와 다르면 바꿔 주세요. 입금 확인에 쓰입니다.</div>'+
+      '<label class="agree" style="margin-top:16px"><input type="checkbox" id="fAgree"'+(S.agree?' checked':'')+'><span><b>개인정보 수집·이용에 동의합니다</b></span></label>'+
+      '<details><summary>자세히 보기</summary>수집 항목: 이름, 연락처, 주소(택배 시), 입금자명<br>이용 목적: 주문 확인, 입금 확인, 상품 전달 연락<br>보관 기간: 젓갈사업 정산이 끝난 뒤 지체 없이 파기<br>동의하지 않으시면 전화로 주문하실 수 있습니다.</details>'+
+      '</div><div class="err" id="err"></div>';
+  }
+  else if(S.step===4){
+    const r=S.result;
+    const acct=c.bank+' '+c.account;
+    app.innerHTML='<div class="done"><div class="check"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>'+
+      '<h2>주문이 접수되었습니다</h2><p class="lead">주문번호 <b>'+esc(r.orderNo)+'</b></p></div>'+
+      '<div class="acct"><div class="hint" style="margin:0">입금하실 금액</div><div class="amount">'+won(r.total)+'</div>'+(r.shipNote?'<div class="hint">+ '+esc(r.shipNote)+'</div>':'')+
+      '<div style="margin-top:14px" class="hint">'+esc(c.bank)+' · 예금주 '+esc(c.holder)+'</div><div class="no">'+esc(c.account)+'</div>'+
+      '<div class="hint">입금자명: <b>'+esc(r.payer)+'</b></div>'+
+      '<div class="row2"><button class="btn" type="button" id="cpAcct">계좌번호 복사</button><button class="btn ghost" type="button" id="cpAmt">금액 복사</button></div>'+
+      (c.transferUrl?'<a class="btn wide" style="display:grid;place-items:center;margin-top:10px;background:#0064ff;text-decoration:none" href="'+esc(c.transferUrl)+'" target="_blank" rel="noopener">'+esc(c.transferLabel)+'</a><div class="qr" id="qr"></div><div class="hint">컴퓨터로 보고 계시면 휴대폰 카메라로 위 QR을 찍어 주세요.</div>':'')+
+      '<input type="text" id="cpFallback" readonly value="'+esc(acct)+'" style="margin-top:10px;text-align:center" aria-label="계좌번호">'+
+      '</div><div class="card" style="margin-top:12px"><b>송금하는 방법</b><ul class="how"><li><span>[계좌번호 복사]를 누릅니다</span></li><li><span>쓰시는 은행 앱이나 토스를 열고 <b>이체</b>를 누릅니다</span></li><li><span>계좌번호를 붙여넣고 <b>'+won(r.total)+'</b>을 보냅니다</span></li></ul>'+
+      '<div class="hint">입금이 확인되면 준비해서 연락드리겠습니다. 이 화면을 캡처해 두시면 편합니다.</div></div>'+
+      '<button class="btn ghost wide" type="button" id="again">새 주문하기</button>';
+    if(c.transferUrl&&window.QRCode){try{new QRCode($('qr'),{text:c.transferUrl,width:170,height:170,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+  }
+  window.scrollTo(0,0);
+}
+
+function readFields(){
+  if(S.step===2){S.name=$('fName').value.trim();S.phone=$('fPhone').value.trim();S.memo=$('fMemo').value.trim();S.address=($('fAddr')||{}).value?.trim()||'';S.website=$('website').value}
+  if(S.step===3){S.payer=$('fPayer').value.trim();S.agree=$('fAgree').checked}
+}
+function err(t){const e=$('err');if(e)e.textContent=t||''}
+
+async function next(){
+  if(S.busy)return;
+  readFields();
+  if(S.step===1&&!lines().length)return err('품목을 하나 이상 골라 주세요.');
+  if(S.step===2){
+    if(!S.name)return err('주문하시는 분 이름을 적어 주세요.');
+    if(!/^0\d{8,10}$/.test(S.phone.replace(/\D/g,'')))return err('연락처를 숫자로 정확히 적어 주세요.');
+    if(S.method==='택배'&&S.address.length<5)return err('택배 받을 주소를 적어 주세요.');
+  }
+  if(S.step===3){
+    if(!S.agree)return err('개인정보 수집·이용 동의에 체크해 주세요.');
+    S.busy=true;render();
+    try{
+      S.result=await api('submitOrder',{items:lines().map(l=>({code:l.code,qty:l.qty})),method:S.method,name:S.name,phone:S.phone,address:S.address,memo:S.memo,payer:S.payer||S.name,agree:true,website:S.website||''});
+      S.busy=false;S.step=4;render();
+    }catch(e){S.busy=false;render();err(String(e.message||e).replace(/^Exception:\s*/,'')+' 문제가 계속되면 전화로 주문해 주세요.')}
+    return;
+  }
+  S.step++;render();
+}
+function back(){readFields();if(S.step>0){S.step--;render()}}
+
+async function copy(text,msg){
+  try{await navigator.clipboard.writeText(text);toast(msg)}
+  catch(e){const f=$('cpFallback');f.value=text;f.select();try{document.execCommand('copy');toast(msg)}catch(_){toast('아래 칸을 길게 눌러 복사해 주세요')}}
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='next')return next();
+  if(t.id==='back')return back();
+  if(t.dataset.c){const c=t.dataset.c;S.qty[c]=Math.max(0,Math.min(99,(S.qty[c]||0)+Number(t.dataset.d)));
+    $('q_'+c).textContent=S.qty[c];t.parentNode.firstElementChild.disabled=!S.qty[c];err('');
+    const k=calc();$('barTotal').innerHTML=k.ls.length?'<span>합계</span><b>'+won(k.total)+'</b>':'<span>품목을 골라 주세요</span>';return}
+  if(t.dataset.m){readFields();S.method=t.dataset.m;render();return}
+  if(t.id==='cpAcct')return copy(S.cfg.bank+' '+S.cfg.account,'계좌번호를 복사했습니다');
+  if(t.id==='cpAmt')return copy(String(S.result.total),'금액을 복사했습니다');
+  if(t.id==='again'){S.qty={};S.result=null;S.agree=false;S.step=1;render()}
+});
+$('app').addEventListener('input',e=>{if(e.target.id==='fPhone'){const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length>7?d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'):d}});
+
+function boot(){
+  api('getShopConfig').then(c=>{
+    S.cfg=c;
+    $('hChurch').textContent=c.church;$('hTitle').textContent=c.title;
+    $('foot').innerHTML='<b>주문 및 문의</b><br>'+esc(c.manager)+' '+esc(c.managerPhone)+' · 교회 '+esc(c.churchPhone)+'<br>'+esc(c.address)+'<br>입금 계좌 '+esc(c.bank)+' '+esc(c.account)+' ('+esc(c.holder)+')';
+    if(!c.open){$('app').innerHTML='<div class="closed"><h2>지금은 주문 접수를 쉬고 있습니다</h2><p class="lead">전화로 문의해 주세요.</p></div>';$('stepName').textContent='접수 마감';return}
+    render();
+  }).catch(e=>{$('app').innerHTML='<div class="load">주문서를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.<br>'+esc(e.message||e)+'</div>'});
+}
+if(window.MOCK_READY) window.MOCK_READY.then(boot); else boot();
+}
+</script>
+</body>
+</html>
