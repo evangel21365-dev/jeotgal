@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>젓갈 주문 관리</title>
+<link rel="icon" href="../admin-icon-192.png">
+<link rel="apple-touch-icon" href="../admin-icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#17365d">
+<meta name="apple-mobile-web-app-title" content="젓갈 관리">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#17365d;color:#fff;font:17px/1.6 system-ui,"Noto Sans KR",sans-serif;display:grid;place-items:center;text-align:center;padding:24px}
+img{width:120px;height:120px;border-radius:26px}
+h1{font-size:26px;margin:14px 0 4px}
+p{color:#d6dfeb;margin:0 0 22px}
+a{display:block;background:#c9a24a;color:#17365d;font-weight:900;font-size:20px;padding:16px 28px;border-radius:14px;text-decoration:none}
+small{display:block;margin-top:22px;color:#aebbd0;font-size:14px;max-width:340px}
+</style>
+</head>
+<body>
+<div>
+<img src="../admin-icon-180.png" alt="">
+<h1>젓갈 주문 관리</h1>
+<p>관리자 PIN이 있어야 들어갈 수 있습니다.</p>
+<a id="go" href="https://script.google.com/macros/s/AKfycbzX_TAj5tiut4MoI8MBye8W96KMtnbic73Trm4J577r0mmxn_dLwpxOT9XKUAoZLnxmnA/exec?page=admin">관리자 화면 열기</a>
+<small id="tip">이 화면을 휴대폰 홈 화면에 추가해 두면, 아이콘을 누를 때 바로 관리자 화면으로 이동합니다.</small>
+</div>
+<script>
+{const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/[?&]app=1/.test(location.search);
+if(standalone){document.getElementById('tip').textContent='관리자 화면으로 이동하는 중…';location.replace(document.getElementById('go').href)}}
+</script>
+</body>
+</html>
