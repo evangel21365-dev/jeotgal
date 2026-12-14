@@ -85,6 +85,10 @@ details{font-size:14px;color:var(--mute);margin-top:8px}
 .qr canvas,.qr img{width:170px!important;height:170px!important}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
+.zip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.zip .btn{min-height:50px;font-size:17px;padding:0 16px}
+#pc{height:420px;border:1px solid #cfc6b3;border-radius:12px;overflow:hidden;margin-top:8px;background:#fff}
+#pcWrap .btn{margin-top:6px;min-height:44px;font-size:16px}
 .closed{text-align:center;padding:40px 10px}
 footer{color:var(--mute);font-size:14px;padding:0 16px 120px}
 footer .in{border-top:1px solid var(--line);padding-top:14px}
@@ -117,7 +121,7 @@ footer .in{border-top:1px solid var(--line);padding-top:14px}
 <script>
 {
 const STEP_NAMES=['1. 안내','2. 품목 고르기','3. 받는 분 정보','4. 주문 확인','5. 송금 안내'];
-const S={cfg:null,step:0,qty:{},method:'방문수령',name:'',phone:'',address:'',memo:'',payer:'',agree:false,result:null,busy:false};
+const S={cfg:null,step:0,qty:{},method:'방문수령',name:'',phone:'',address:'',zip:'',addr1:'',addr2:'',apt:'',memo:'',payer:'',agree:false,result:null,busy:false};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
@@ -179,7 +183,12 @@ function render(){
       '<button type="button" data-m="택배" class="'+(S.method==='택배'?'on':'')+'"><b>택배로 받기</b><span>10kg 이하 '+won(c.ship10)+'<br>20kg 이하 '+won(c.ship20)+'</span></button></div>'+
       '<label class="f" for="fName">주문하시는 분</label><input type="text" id="fName" autocomplete="name" maxlength="30" value="'+esc(S.name)+'" placeholder="홍길동">'+
       '<label class="f" for="fPhone">연락처</label><input type="tel" id="fPhone" inputmode="numeric" autocomplete="tel" maxlength="13" value="'+esc(S.phone)+'" placeholder="010-0000-0000">'+
-      '<div id="addrBox"'+(S.method==='택배'?'':' hidden')+'><label class="f" for="fAddr">택배 받을 주소</label><textarea id="fAddr" autocomplete="street-address" maxlength="200" placeholder="도로명 주소와 동·호수까지">'+esc(S.address)+'</textarea>'+
+      '<div id="addrBox"'+(S.method==='택배'?'':' hidden')+'><label class="f" for="fAddr1">택배 받을 주소</label>'+
+      '<div class="zip"><input type="text" id="fZip" readonly value="'+esc(S.zip)+'" placeholder="우편번호" aria-label="우편번호"><button type="button" class="btn" id="findAddr">주소 찾기</button></div>'+
+      '<div id="pcWrap" hidden><div id="pc"></div><button type="button" class="btn ghost wide" id="pcClose">닫기</button></div>'+
+      '<input type="text" id="fAddr1" readonly value="'+esc(S.addr1)+'" placeholder="[주소 찾기]를 눌러 검색해 주세요" style="margin-top:8px">'+
+      '<input type="text" id="fAddr2" maxlength="80" autocomplete="address-line2" value="'+esc(S.addr2)+'" placeholder="상세주소 (동·호수 등)" style="margin-top:8px" aria-label="상세주소">'+
+      '<div class="hint">예: "상옥2길 65"처럼 도로명과 번호만 넣어도 찾을 수 있습니다.</div>'+
       '<div class="hint">받는 분이 주문자와 다르면 요청사항에 이름·연락처를 적어 주세요.</div></div>'+
       '<label class="f" for="fMemo">요청사항 (선택)</label><textarea id="fMemo" maxlength="300" placeholder="예: 토요일 오후에 찾으러 갈게요">'+esc(S.memo)+'</textarea>'+
       '<input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">'+
@@ -216,8 +225,35 @@ function render(){
   window.scrollTo(0,0);
 }
 
+const PC_SRC='https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+let pcLoad=null;
+function loadPostcode(){
+  if(window.daum&&window.daum.Postcode)return Promise.resolve();
+  if(!pcLoad)pcLoad=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PC_SRC;sc.onload=()=>window.daum&&daum.Postcode?res():rej();sc.onerror=rej;document.head.appendChild(sc);setTimeout(rej,10000)}).catch(e=>{pcLoad=null;throw e});
+  return pcLoad;
+}
+function manualAddr(){
+  const a=$('fAddr1');a.readOnly=false;a.placeholder='주소를 직접 적어 주세요';a.focus();
+  err('주소 검색을 불러오지 못했습니다. 주소를 직접 정확히 적어 주세요.');
+}
+async function openPostcode(){
+  err('');const b=$('findAddr');b.disabled=true;b.textContent='여는 중…';
+  try{await loadPostcode()}catch(e){b.disabled=false;b.textContent='주소 찾기';return manualAddr()}
+  b.disabled=false;b.textContent='주소 찾기';
+  const w=$('pcWrap'),box=$('pc');box.innerHTML='';w.hidden=false;
+  new daum.Postcode({
+    oncomplete:d=>{
+      let a=d.userSelectedType==='J'?(d.jibunAddress||d.autoJibunAddress):(d.roadAddress||d.autoRoadAddress);
+      if(d.userSelectedType!=='J'){const ex=[];if(d.bname&&/[동로가]$/.test(d.bname))ex.push(d.bname);if(d.buildingName&&d.apartment==='Y')ex.push(d.buildingName);if(ex.length)a+=' ('+ex.join(', ')+')'}
+      $('fZip').value=d.zonecode||'';$('fAddr1').value=a;S.apt=d.apartment||'';
+      w.hidden=true;$('fAddr2').focus();
+    },
+    width:'100%',height:'100%'
+  }).embed(box,{autoClose:false});
+  w.scrollIntoView({block:'start',behavior:'smooth'});
+}
 function readFields(){
-  if(S.step===2){S.name=$('fName').value.trim();S.phone=$('fPhone').value.trim();S.memo=$('fMemo').value.trim();S.address=($('fAddr')||{}).value?.trim()||'';S.website=$('website').value}
+  if(S.step===2){S.name=$('fName').value.trim();S.phone=$('fPhone').value.trim();S.memo=$('fMemo').value.trim();if($('fAddr1')){S.zip=$('fZip').value.trim();S.addr1=$('fAddr1').value.trim();S.addr2=$('fAddr2').value.trim();S.address=S.addr1?('('+S.zip+') '+S.addr1+(S.addr2?' '+S.addr2:'')).replace(/^\(\) /,''):''};S.website=$('website').value}
   if(S.step===3){S.payer=$('fPayer').value.trim();S.agree=$('fAgree').checked}
 }
 function err(t){const e=$('err');if(e)e.textContent=t||''}
@@ -229,7 +265,8 @@ async function next(){
   if(S.step===2){
     if(!S.name)return err('주문하시는 분 이름을 적어 주세요.');
     if(!/^0\d{8,10}$/.test(S.phone.replace(/\D/g,'')))return err('연락처를 숫자로 정확히 적어 주세요.');
-    if(S.method==='택배'&&S.address.length<5)return err('택배 받을 주소를 적어 주세요.');
+    if(S.method==='택배'&&S.addr1.length<5)return err('[주소 찾기]를 눌러 택배 받을 주소를 골라 주세요.');
+    if(S.method==='택배'&&S.apt==='Y'&&!S.addr2)return err('아파트·공동주택은 상세주소(동·호수)를 적어 주세요.');
   }
   if(S.step===3){
     if(!S.agree)return err('개인정보 수집·이용 동의에 체크해 주세요.');
@@ -257,6 +294,8 @@ document.addEventListener('click',e=>{
     $('q_'+c).textContent=S.qty[c];t.parentNode.firstElementChild.disabled=!S.qty[c];err('');
     const k=calc();$('barTotal').innerHTML=k.ls.length?'<span>합계</span><b>'+won(k.total)+'</b>':'<span>품목을 골라 주세요</span>';return}
   if(t.dataset.m){readFields();S.method=t.dataset.m;render();return}
+  if(t.id==='findAddr')return openPostcode();
+  if(t.id==='pcClose'){$('pcWrap').hidden=true;return}
   if(t.id==='cpAcct')return copy(S.cfg.bank+' '+S.cfg.account,'계좌번호를 복사했습니다');
   if(t.id==='cpAmt')return copy(String(S.result.total),'금액을 복사했습니다');
   if(t.id==='again'){S.qty={};S.result=null;S.agree=false;S.step=1;render()}
