@@ -89,6 +89,26 @@ details{font-size:14px;color:var(--mute);margin-top:8px}
 .zip .btn{min-height:50px;font-size:17px;padding:0 16px}
 #pc{height:420px;border:1px solid #cfc6b3;border-radius:12px;overflow:hidden;margin-top:8px;background:#fff}
 #pcWrap .btn{margin-top:6px;min-height:44px;font-size:16px}
+.nmb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:6px}
+.nmb:focus-visible{outline:3px solid rgba(201,162,74,.6)}
+.nmb b{text-decoration:underline dotted #b9ad94;text-underline-offset:4px}
+.ii{font-style:normal;width:20px;height:20px;border-radius:50%;background:#1f5fbf;color:#fff;font:700 13px/20px Georgia,serif;text-align:center;flex:none}
+.sheet{position:fixed;inset:0;background:rgba(15,25,40,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet .box{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;overflow:hidden;max-height:92vh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
+@media(min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:20px}}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#f3ead6}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;aspect-ratio:4/3;object-fit:cover;display:block;scroll-snap-align:start}
+.dots{display:flex;justify-content:center;gap:4px;padding:10px 0 0}
+.dots button{width:28px;height:28px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.dots button::after{content:"";width:9px;height:9px;border-radius:50%;background:#d6cdb9}
+.dots button.on::after{background:var(--navy)}
+.sheet .tx{padding:16px 18px 18px}
+.sheet h3{margin:0;font-size:22px;color:var(--navy)}
+.sheet .pr{color:var(--red);font-weight:700}
+.sheet p{margin:10px 0 16px;color:#3b4350}
+.sheet .row2{margin-top:0}
+.infohint{display:flex;align-items:center;gap:8px;background:#eef3fa;border-radius:12px;padding:10px 12px;margin:-4px 0 16px;color:var(--navy);font-size:15px;font-weight:500}
 .closed{text-align:center;padding:40px 10px}
 footer{color:var(--mute);font-size:14px;padding:0 16px 120px}
 footer .in{border-top:1px solid var(--line);padding-top:14px}
@@ -120,6 +140,20 @@ footer .in{border-top:1px solid var(--line);padding-top:14px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
+/* 품목 사진·설명: 사진은 img 폴더의 같은 이름 파일을 바꾸면 되고, 글은 아래 text 를 고치면 됩니다 */
+const INFO={
+  '새우젓':{imgs:['SH_1.jpg'],text:'음력 오월에 잡은 새우로 담근 오젓입니다. 국내산 새우 75%, 천일염 25%로 담가 김장, 찌개, 계란찜, 수육 곁들임까지 두루 쓰입니다.'},
+  '가리비젓':{imgs:['GR_1.jpg'],text:'쫄깃한 가리비 살을 매콤한 양념에 버무렸습니다. 따뜻한 밥 위에 올려 먹는 밥반찬으로 좋습니다.'},
+  '갈치속젓':{imgs:['GC_1.jpg'],text:'갈치 속으로 담가 짭짤하고 깊은 맛이 납니다. 쌈밥, 보쌈, 구운 고기에 조금씩 곁들여 보세요.'},
+  '낙지젓':{imgs:['NJ_1.jpg'],text:'낙지를 먹기 좋게 썰어 양념에 무쳤습니다. 씹을수록 쫄깃하고, 밥 한 숟갈에 딱 맞는 맛입니다.'},
+  '명란젓':{imgs:['MR_1.jpg'],text:'명태 알로 담가 부드럽고 고소합니다. 참기름 한 방울과 밥 위에, 또는 계란말이와 구이에 잘 어울립니다.'},
+  '오징어젓':{imgs:['OJ_1.jpg'],text:'가늘게 썬 오징어를 달큰 매콤한 양념에 버무렸습니다. 남녀노소 누구나 좋아하는 대표 밥도둑입니다.'},
+  '꼴뚜기젓':{imgs:['GT_1.jpg'],text:'작은 꼴뚜기를 통째로 담가 오독오독 씹히는 맛이 좋습니다. 입맛 없을 때 한 접시 내기 좋습니다.'},
+  '창란젓':{imgs:['CR_1.jpg'],text:'명태 창자로 담가 꼬들꼬들한 식감과 고소한 감칠맛이 납니다. 송송 썬 파와 참기름을 더하면 더 맛있습니다.'},
+  '비빔낙지젓':{imgs:['BN_1.jpg'],text:'한입 크기로 썬 낙지를 특제 양념에 버무려 저온에서 숙성했습니다. 따끈한 밥에 한 숟갈 올려 쓱쓱 비벼 드세요.'},
+  '명태회무침':{imgs:['MT_1.jpg'],text:'잘 말린 명태의 쫄깃한 식감에 매콤달콤한 양념을 더했습니다. 밥반찬은 물론 냉면, 비빔국수 고명으로도 좋습니다.'}
+};
+const IMG_BASE=window.IMG_BASE||'img/';
 const STEP_NAMES=['1. 안내','2. 품목 고르기','3. 받는 분 정보','4. 주문 확인','5. 송금 안내'];
 const S={cfg:null,step:0,qty:{},method:'방문수령',name:'',phone:'',address:'',zip:'',addr1:'',addr2:'',apt:'',memo:'',payer:'',agree:false,result:null,busy:false};
 const $=id=>document.getElementById(id);
@@ -161,14 +195,14 @@ function render(){
       '<p class="lead" style="margin:0">주문은 다섯 단계면 끝납니다.</p><ul class="how"><li><span>품목과 수량을 고릅니다</span></li><li><span>이름·연락처와 받는 방법을 적습니다</span></li><li><span>금액을 확인하고 접수합니다</span></li><li><span>안내된 계좌로 송금하면 <b>입금 확인 후</b> 준비해 드립니다</span></li></ul></div></div>';
   }
   else if(S.step===1){
-    let html='<h2>무엇을 드릴까요?</h2><p class="lead">모든 품목 1kg 단위입니다. + 버튼을 누를 때마다 1kg씩 늘어납니다.</p><div class="card">';
+    let html='<h2>무엇을 드릴까요?</h2><p class="lead">모든 품목 1kg 단위입니다. + 버튼을 누를 때마다 1kg씩 늘어납니다.</p><p class="infohint"><i class="ii" aria-hidden="true">i</i> 파랑색 원형 "i"를 누르면 자세한 안내를 보실 수 있습니다.</p><div class="card">';
     let lastName='';
     c.products.forEach(p=>{
       const multi=c.products.filter(x=>x.name===p.name).length>1;
       if(multi&&p.name!==lastName) html+='<div class="group">'+esc(p.name)+'</div>';
       lastName=p.name;
       const q=S.qty[p.code]||0;
-      html+='<div class="prod'+(p.soldOut?' sold':'')+'"><div class="nm"><b>'+esc(multi?p.option:p.name)+'</b>'+
+      html+='<div class="prod'+(p.soldOut?' sold':'')+'"><div class="nm"><button type="button" class="nmb" data-info="'+esc(p.code)+'" aria-label="'+esc(p.name)+' 사진과 설명 보기"><b>'+esc(multi?p.option:p.name)+'</b>'+(INFO[p.name]?'<i class="ii" aria-hidden="true">i</i>':'')+'</button>'+
         (/신규/.test(p.desc)?' <em class="new">(NEW)</em>':'')+(p.soldOut?' <em class="new" style="color:#666">(품절)</em>':'')+
         '<span><span class="pr">'+won(p.price)+'</span> · '+esc(multi?p.desc:p.option)+'</span></div>'+
         '<div class="qty"><button type="button" data-d="-1" data-c="'+esc(p.code)+'" aria-label="'+esc(p.name+' '+p.option)+' 빼기"'+(q?'':' disabled')+'>−</button>'+
@@ -225,6 +259,27 @@ function render(){
   window.scrollTo(0,0);
 }
 
+function showInfo(code){
+  const p=S.cfg.products.find(x=>x.code===code);if(!p)return;const inf=INFO[p.name]||{};
+  closeInfo();const d=document.createElement('div');d.className='sheet';d.id='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',p.name);
+  const im=inf.imgs||[];
+  d.innerHTML='<div class="box">'+(im.length?'<div class="gal" id="gal">'+im.map((f,i)=>'<img src="'+esc(IMG_BASE+f)+'" alt="'+esc(p.name)+' 사진 '+(i+1)+'" loading="'+(i?'lazy':'eager')+'" onerror="this.remove()">').join('')+'</div>'+
+    (im.length>1?'<div class="dots" id="dots">'+im.map((_,i)=>'<button type="button" data-g="'+i+'" aria-label="'+(i+1)+'번째 사진"'+(i?'':' class="on"')+'></button>').join('')+'</div>':''):'')+
+    '<div class="tx"><h3>'+esc(p.name)+'</h3><div><span class="pr">'+won(p.price)+'</span> · '+esc(p.option)+'</div><p>'+esc(inf.text||p.desc||'')+'</p>'+
+    '<div class="row2"><button type="button" class="btn ghost" id="infoClose">닫기</button><button type="button" class="btn" id="infoAdd" data-code="'+esc(p.code)+'" data-name="'+esc(p.name)+'"'+(p.soldOut?' disabled':'')+'>1kg 담기</button></div></div></div>';
+  d.addEventListener('click',e=>{if(e.target===d)closeInfo()});
+  document.body.appendChild(d);$('infoClose').focus();
+  const g=$('gal'),dt=$('dots');
+  if(g&&dt){g.addEventListener('scroll',()=>{const i=Math.round(g.scrollLeft/g.clientWidth);[...dt.children].forEach((b,j)=>b.classList.toggle('on',j===i))},{passive:true});
+    dt.addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();g.scrollTo({left:g.clientWidth*Number(b.dataset.g),behavior:'smooth'})}})}
+}
+function bump(c,d){
+  S.qty[c]=Math.max(0,Math.min(99,(S.qty[c]||0)+d));
+  const o=$('q_'+c);if(o){o.textContent=S.qty[c];o.previousElementSibling.disabled=!S.qty[c]}err('');
+  const k=calc();$('barTotal').innerHTML=k.ls.length?'<span>합계</span><b>'+won(k.total)+'</b>':'<span>품목을 골라 주세요</span>';
+}
+function closeInfo(){const d=$('sheet');if(d)d.remove()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeInfo()});
 const PC_SRC='https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
 let pcLoad=null;
 function loadPostcode(){
@@ -290,10 +345,10 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='next')return next();
   if(t.id==='back')return back();
-  if(t.dataset.c){const c=t.dataset.c;S.qty[c]=Math.max(0,Math.min(99,(S.qty[c]||0)+Number(t.dataset.d)));
-    $('q_'+c).textContent=S.qty[c];t.parentNode.firstElementChild.disabled=!S.qty[c];err('');
-    const k=calc();$('barTotal').innerHTML=k.ls.length?'<span>합계</span><b>'+won(k.total)+'</b>':'<span>품목을 골라 주세요</span>';return}
+  if(t.dataset.c){bump(t.dataset.c,Number(t.dataset.d));return}
   if(t.dataset.m){readFields();S.method=t.dataset.m;render();return}
+  if(t.dataset.info)return showInfo(t.dataset.info);
+  if(t.id==='infoClose'||t.id==='infoAdd'){if(t.id==='infoAdd'){bump(t.dataset.code,1);toast(t.dataset.name+' 1kg을 담았습니다')}closeInfo();return}
   if(t.id==='findAddr')return openPostcode();
   if(t.id==='pcClose'){$('pcWrap').hidden=true;return}
   if(t.id==='cpAcct')return copy(S.cfg.bank+' '+S.cfg.account,'계좌번호를 복사했습니다');
