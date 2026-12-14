@@ -108,7 +108,7 @@ details{font-size:14px;color:var(--mute);margin-top:8px}
 .sheet .pr{color:var(--red);font-weight:700}
 .sheet p{margin:10px 0 16px;color:#3b4350}
 .sheet .row2{margin-top:0}
-.infohint{display:flex;align-items:center;gap:8px;background:#eef3fa;border-radius:12px;padding:10px 12px;margin:-4px 0 16px;color:var(--navy);font-size:15px;font-weight:500}
+.infohint{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:clamp(13px,3.9vw,15px)!important;background:#eef3fa;border-radius:12px;padding:10px 12px;margin:-4px 0 16px;color:var(--navy);font-size:15px;font-weight:500}
 .closed{text-align:center;padding:40px 10px}
 footer{color:var(--mute);font-size:14px;padding:0 16px 120px}
 footer .in{border-top:1px solid var(--line);padding-top:14px}
@@ -195,7 +195,7 @@ function render(){
       '<p class="lead" style="margin:0">주문은 다섯 단계면 끝납니다.</p><ul class="how"><li><span>품목과 수량을 고릅니다</span></li><li><span>이름·연락처와 받는 방법을 적습니다</span></li><li><span>금액을 확인하고 접수합니다</span></li><li><span>안내된 계좌로 송금하면 <b>입금 확인 후</b> 준비해 드립니다</span></li></ul></div></div>';
   }
   else if(S.step===1){
-    let html='<h2>무엇을 드릴까요?</h2><p class="lead">모든 품목 1kg 단위입니다. + 버튼을 누를 때마다 1kg씩 늘어납니다.</p><p class="infohint"><i class="ii" aria-hidden="true">i</i> 파랑색 원형 "i"를 누르면 자세한 안내를 보실 수 있습니다.</p><div class="card">';
+    let html='<h2>무엇을 드릴까요?</h2><p class="lead">모든 품목 1kg 단위입니다. + 버튼을 누를 때마다 1kg씩 늘어납니다.</p><p class="infohint"><i class="ii" aria-label="i 표시">i</i>를 누르면 자세한 안내를 보실 수 있습니다.</p><div class="card">';
     let lastName='';
     c.products.forEach(p=>{
       const multi=c.products.filter(x=>x.name===p.name).length>1;
