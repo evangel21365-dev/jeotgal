@@ -153,6 +153,8 @@ const INFO={
   '비빔낙지젓':{imgs:['BN_1.jpg'],text:'한입 크기로 썬 낙지를 특제 양념에 버무려 저온에서 숙성했습니다. 따끈한 밥에 한 숟갈 올려 쓱쓱 비벼 드세요.'},
   '명태회무침':{imgs:['MT_1.jpg'],text:'잘 말린 명태의 쫄깃한 식감에 매콤달콤한 양념을 더했습니다. 밥반찬은 물론 냉면, 비빔국수 고명으로도 좋습니다.'}
 };
+const LABEL={'새우젓':'새우젓(오젓)'};
+const lbl=n=>LABEL[n]||n;
 const IMG_BASE=window.IMG_BASE||'img/';
 const STEP_NAMES=['1. 안내','2. 품목 고르기','3. 받는 분 정보','4. 주문 확인','5. 송금 안내'];
 const S={cfg:null,step:0,qty:{},method:'방문수령',name:'',phone:'',address:'',zip:'',addr1:'',addr2:'',apt:'',memo:'',payer:'',agree:false,result:null,busy:false};
@@ -202,7 +204,7 @@ function render(){
       if(multi&&p.name!==lastName) html+='<div class="group">'+esc(p.name)+'</div>';
       lastName=p.name;
       const q=S.qty[p.code]||0;
-      html+='<div class="prod'+(p.soldOut?' sold':'')+'"><div class="nm"><button type="button" class="nmb" data-info="'+esc(p.code)+'" aria-label="'+esc(p.name)+' 사진과 설명 보기"><b>'+esc(multi?p.option:p.name)+'</b>'+(INFO[p.name]?'<i class="ii" aria-hidden="true">i</i>':'')+'</button>'+
+      html+='<div class="prod'+(p.soldOut?' sold':'')+'"><div class="nm"><button type="button" class="nmb" data-info="'+esc(p.code)+'" aria-label="'+esc(p.name)+' 사진과 설명 보기"><b>'+esc(multi?p.option:lbl(p.name))+'</b>'+(INFO[p.name]?'<i class="ii" aria-hidden="true">i</i>':'')+'</button>'+
         (/신규/.test(p.desc)?' <em class="new">(NEW)</em>':'')+(p.soldOut?' <em class="new" style="color:#666">(품절)</em>':'')+
         '<span><span class="pr">'+won(p.price)+'</span> · '+esc(multi?p.desc:p.option)+'</span></div>'+
         '<div class="qty"><button type="button" data-d="-1" data-c="'+esc(p.code)+'" aria-label="'+esc(p.name+' '+p.option)+' 빼기"'+(q?'':' disabled')+'>−</button>'+
@@ -265,7 +267,7 @@ function showInfo(code){
   const im=inf.imgs||[];
   d.innerHTML='<div class="box">'+(im.length?'<div class="gal" id="gal">'+im.map((f,i)=>'<img src="'+esc(IMG_BASE+f)+'" alt="'+esc(p.name)+' 사진 '+(i+1)+'" loading="'+(i?'lazy':'eager')+'" onerror="this.remove()">').join('')+'</div>'+
     (im.length>1?'<div class="dots" id="dots">'+im.map((_,i)=>'<button type="button" data-g="'+i+'" aria-label="'+(i+1)+'번째 사진"'+(i?'':' class="on"')+'></button>').join('')+'</div>':''):'')+
-    '<div class="tx"><h3>'+esc(p.name)+'</h3><div><span class="pr">'+won(p.price)+'</span> · '+esc(p.option)+'</div><p>'+esc(inf.text||p.desc||'')+'</p>'+
+    '<div class="tx"><h3>'+esc(lbl(p.name))+'</h3><div><span class="pr">'+won(p.price)+'</span> · '+esc(p.option)+'</div><p>'+esc(inf.text||p.desc||'')+'</p>'+
     '<div class="row2"><button type="button" class="btn ghost" id="infoClose">닫기</button><button type="button" class="btn" id="infoAdd" data-code="'+esc(p.code)+'" data-name="'+esc(p.name)+'"'+(p.soldOut?' disabled':'')+'>1kg 담기</button></div></div></div>';
   d.addEventListener('click',e=>{if(e.target===d)closeInfo()});
   document.body.appendChild(d);$('infoClose').focus();
